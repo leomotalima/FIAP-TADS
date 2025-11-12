@@ -1,0 +1,41 @@
+services:
+  app:
+    image: nextcloud
+    ports:
+      - "80:80"
+    volumes:
+      - app-files:/var/www/html
+    environment:
+      - MYSQL_DATABASE=nextcloud
+      - MYSQL_USER=root
+      - MYSQL_HOST=db
+      - NEXTCLOUD_ADMIN_USER=admin
+      - NEXTCLOUD_TRUSTED_DOMAINS=4.201.178.219
+    env_file: .env
+    depends_on:
+      - db
+    networks:
+      - front
+  db:
+    image: mariadb
+    volumes:
+      - db-files:/var/lib/mysql
+    env_file: .env
+    networks:
+      - front
+      - dbnet
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 8080:8080
+    networks:
+      - dbnet
+
+volumes:
+  db-files:
+  app-files:
+
+networks:
+  front:
+  dbnet:
